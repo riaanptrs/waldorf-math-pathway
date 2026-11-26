@@ -1,5 +1,3 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/+esm';
-
 export const SUPABASE_URL = 'https://kidzoswtxsrchabjpcwn.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8hDaw9ru7Wr9SIyWq2H8bg_VjvoL35y';
 export const SITE_ROOT = 'https://riaanptrs.github.io/waldorf-math-pathway/';
@@ -7,13 +5,18 @@ export const PRIVACY_VERSION = '2026-08-05';
 export const TERMS_VERSION = '2026-08-05';
 export const SUPPORT_EMAIL = 'waldorfep@gmail.com';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+export let supabase;
+
+export async function connectSupabase() {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/+esm');
+  supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
+}
 
 export function siteUrl(path = '') {
   return new URL(path, SITE_ROOT).toString();

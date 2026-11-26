@@ -1,6 +1,8 @@
 import {
   PRIVACY_VERSION,
+  SITE_ROOT,
   TERMS_VERSION,
+  connectSupabase,
   ensureGuardianSetup,
   schoolYearLabel,
   supabase,
@@ -37,6 +39,9 @@ const authForm = document.querySelector(".auth-form");
 const authMode = document.querySelector("#auth-mode");
 const emailInput = document.querySelector("#username");
 const passwordInput = document.querySelector("#password");
+const registrationFields = document.querySelector(".registration-fields");
+const learnerGradeInput = document.querySelector("#student-grade");
+const guardianConfirmation = document.querySelector("#guardian-confirmation");
 const learnerNicknameInput = document.querySelector("#student-link");
 const languageInput = document.querySelector("#language");
 const accountStatus = document.querySelector(".account-status");
@@ -70,10 +75,11 @@ const copy = {
     heroEyebrow: "Prática online de matemática do 1º ao 9º ano",
     heroTitle: "Descubra a matemática, passo a passo.",
     heroCopy: "Explore números, formas e ideias em atividades do 1º ao 9º ano. Escolha seu ano e comece: não é preciso criar uma conta.",
-    heroButton: "Começar a praticar",
+    heroButton: "Escolher meu ano",
+    sampleLesson: "Experimentar uma atividade",
     skipLink: "Ir para as atividades", searchLabel: "Buscar uma atividade", noResults: "Nenhuma atividade encontrada. Tente outra palavra ou outro ano.",
     introEyebrow: "Primeiro passo",
-    introTitle: "Agora com um caminho vivo do 1º ao 9º ano",
+    introTitle: "Uma trilha do 1º ao 9º ano",
     introCopy:
       "Esta trilha adapta blocos Waldorf em atividades originais. No 1º ano, a criança começa pelo todo, move objetos, descobre partes, encontra as quatro operações como relações e conta com ritmo. Os anos seguintes avançam por aritmética, medida, geometria, frações, matemática financeira, razões e álgebra.",
     accountEyebrow: "Cadastro compartilhado",
@@ -84,6 +90,15 @@ const copy = {
     emailLabel: "Email do responsável",
     passwordLabel: "Senha",
     learnerLabel: "Apelido do estudante",
+    learnerGradeLabel: "Ano do estudante",
+    selectLearnerGrade: "Escolha um ano",
+    otherLearnerGrade: "1º ao 5º ano ou outro",
+    guardianConfirmation: "Sou responsável pelo estudante, li o aviso de privacidade e os termos de uso e autorizo o registro do progresso.",
+    privacyLink: "Privacidade e termos de uso",
+    guestPrivacy: "Você pode praticar como visitante. O progresso de visitante fica neste navegador e pode ser apagado ao limpar os dados deste site no navegador.",
+    accountPrivacy: "Uma conta de responsável usa o email para acesso e confirmação. O apelido, o ano, o idioma, as respostas e o progresso são usados para acompanhar a aprendizagem. A conta e os registros são armazenados no Supabase e compartilhados com a Waldorf English Pathway quando você usa a mesma conta.",
+    privacyRequests: "Para solicitar acesso, correção ou exclusão dos dados, escreva para",
+    termsCopy: "O cadastro deve ser feito por um responsável. Use um apelido em vez do nome completo do estudante e mantenha a senha da conta em sigilo. As atividades são destinadas à prática de matemática.",
     languageLabel: "Idioma do estudante",
     continueButton: "Continuar",
     currentLearnerEyebrow: "Estudante atual",
@@ -244,6 +259,7 @@ const copy = {
     signingIn: "Entrando pelo banco Waldorf compartilhado...",
     enterNickname: "Digite um apelido do estudante para o portfólio compartilhado.",
     creatingAccount: "Criando a conta compartilhada do responsável...",
+    accountUnavailable: "O acesso à conta está indisponível. Você pode continuar praticando como visitante.",
     accountCreated: "Conta criada. Confirme o e-mail e depois entre aqui com a mesma conta Waldorf.",
   },
   en: {
@@ -257,10 +273,11 @@ const copy = {
     heroEyebrow: "Grade 1 through 9 online math practice",
     heroTitle: "Discover maths, one step at a time.",
     heroCopy: "Explore numbers, shapes and ideas in activities for Grades 1–9. Choose your grade and begin: no account needed.",
-    heroButton: "Begin Practice",
+    heroButton: "Choose my grade",
+    sampleLesson: "Try a sample lesson",
     skipLink: "Skip to activities", searchLabel: "Find an activity", noResults: "No activities found. Try another word or grade.",
     introEyebrow: "Step one",
-    introTitle: "Now with a living Grade 1 through Grade 9 path",
+    introTitle: "A pathway for Grades 1–9",
     introCopy:
       "This path adapts Waldorf math blocks into original activities. Grade 1 begins with the whole, movable objects, discovered parts, four related operations, and rhythmic counting. Later grades continue through arithmetic, measure, geometry, fractions, business math, ratios, and algebra.",
     accountEyebrow: "Shared registration",
@@ -271,6 +288,15 @@ const copy = {
     emailLabel: "Guardian email",
     passwordLabel: "Password",
     learnerLabel: "Learner nickname",
+    learnerGradeLabel: "Learner grade",
+    selectLearnerGrade: "Choose a grade",
+    otherLearnerGrade: "Grades 1–5 or other",
+    guardianConfirmation: "I am the learner’s guardian. I have read the privacy notice and terms of use and agree to saving the learner’s progress.",
+    privacyLink: "Privacy and terms of use",
+    guestPrivacy: "You can practise as a guest. Guest progress stays in this browser and can be erased by clearing this site’s browser data.",
+    accountPrivacy: "A guardian account uses an email address for sign-in and confirmation. The learner’s nickname, grade, language, answers and progress are used to track learning. Account records are stored in Supabase and shared with Waldorf English Pathway when you use the same account.",
+    privacyRequests: "To request access, correction or deletion, email",
+    termsCopy: "A guardian must create the account. Use a nickname instead of the learner’s full name and keep the account password private. The activities are for maths practice.",
     languageLabel: "Learner language",
     continueButton: "Continue",
     currentLearnerEyebrow: "Current learner",
@@ -431,6 +457,7 @@ const copy = {
     signingIn: "Signing in through the shared Waldorf database...",
     enterNickname: "Enter a learner nickname for the shared portfolio.",
     creatingAccount: "Creating the shared guardian account...",
+    accountUnavailable: "Account access is unavailable. You can keep practising as a guest.",
     accountCreated: "Account created. Confirm the email, then sign in here with the same Waldorf account.",
   },
 };
@@ -532,6 +559,13 @@ function applyLanguage() {
   languageInput.value = language;
   document.querySelector("#site-language").value = language;
   authForm.dataset.language = language;
+  const learnerGrade = learnerGradeInput.value;
+  learnerGradeInput.replaceChildren(
+    new Option(t("selectLearnerGrade"), ""),
+    ...["6", "7", "8", "9"].map((grade) => new Option(gradeLabel(`Grade ${grade}`), grade)),
+    new Option(t("otherLearnerGrade"), "outro"),
+  );
+  learnerGradeInput.value = learnerGrade;
   window.dispatchEvent(new CustomEvent("waldorf-language-change", { detail: language }));
 }
 
@@ -1526,7 +1560,7 @@ function renderAccount() {
 
   if (!currentUser) {
     learnerName.textContent = t("guestLearner");
-    setAccountStatus(t("signInPrompt"));
+    setAccountStatus(t(accountUnavailable ? "accountUnavailable" : "signInPrompt"));
     parentDashboard.hidden = true;
     signOutButton.hidden = true;
     renderList();
@@ -1819,11 +1853,30 @@ progressList.addEventListener("click", (event) => {
   chooseLearner(button.dataset.learnerId);
 });
 
+function syncRegistrationFields() {
+  const registering = authMode.value === "register";
+  registrationFields.hidden = !registering;
+  registrationFields.querySelectorAll("input, select").forEach((control) => {
+    control.disabled = !registering;
+  });
+  passwordInput.autocomplete = registering ? "new-password" : "current-password";
+}
+
+authMode.addEventListener("change", syncRegistrationFields);
+
+document.querySelector('[data-i18n="heroButton"]').addEventListener("click", (event) => {
+  event.preventDefault();
+  if (window.location.hash !== "#practice") history.pushState(null, "", "#practice");
+  document.querySelector("#practice").scrollIntoView();
+  gradeFilter.focus({ preventScroll: true });
+});
+
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const email = emailInput.value.trim();
   const password = passwordInput.value;
   const nickname = learnerNicknameInput.value.trim();
+  const learnerGrade = learnerGradeInput.value;
 
   if (!email || !password) {
     setAccountStatus(t("enterCredentials"), "error");
@@ -1835,6 +1888,10 @@ authForm.addEventListener("submit", async (event) => {
   });
 
   try {
+    if (!await accountReady) {
+      setAccountStatus(t("accountUnavailable"), "error");
+      return;
+    }
     if (authMode.value === "login") {
       setAccountStatus(t("signingIn"));
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -1846,19 +1903,21 @@ authForm.addEventListener("submit", async (event) => {
         return;
       }
 
+      if (!learnerGrade || !guardianConfirmation.checked) return;
+
       setAccountStatus(t("creatingAccount"));
       const consentedAt = new Date().toISOString();
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: "https://riaanptrs.github.io/waldorf-math-pathway/",
+          emailRedirectTo: SITE_ROOT,
           data: {
             learner_nickname: nickname,
-            learner_school_year: "7",
+            learner_school_year: learnerGrade,
             learner_language: language,
             preferred_language: language,
-            guardian_confirmed: true,
+            guardian_confirmed: guardianConfirmation.checked,
             privacy_version: PRIVACY_VERSION,
             terms_version: TERMS_VERSION,
             consented_at: consentedAt,
@@ -1881,6 +1940,7 @@ authForm.addEventListener("submit", async (event) => {
     authForm.querySelectorAll("button, input, select").forEach((control) => {
       control.disabled = false;
     });
+    syncRegistrationFields();
   }
 });
 
@@ -1924,7 +1984,8 @@ signOutButton.addEventListener("click", async () => {
   renderAccount();
 });
 
-async function initialise() {
+function initialise() {
+  syncRegistrationFields();
   const linkedLesson = lessonFromHash(window.location.hash);
   if (linkedLesson) { activeLesson = linkedLesson; selectedGrade = linkedLesson.grade; }
   applyLanguage();
@@ -1936,15 +1997,6 @@ async function initialise() {
   renderAccount();
 
   if (linkedLesson) title.scrollIntoView({ block: "start" });
-
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.user) {
-    try {
-      await finishSignIn(session.user);
-    } catch (error) {
-      setAccountStatus(translateAuthError(error), "error");
-    }
-  }
 }
 
 function lessonFromHash(hash) {
@@ -1962,15 +2014,26 @@ window.addEventListener("hashchange", () => {
   title.scrollIntoView({ block: "start" });
 });
 
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session?.user) {
-    window.setTimeout(() => finishSignIn(session.user).catch((error) => {
-      setAccountStatus(translateAuthError(error), "error");
-    }), 0);
-  }
-});
+let accountUnavailable = false;
+initialise();
 
-initialise().catch((error) => setAccountStatus(translateAuthError(error), "error"));
+const accountReady = connectSupabase().then(async () => {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session?.user) {
+      window.setTimeout(() => finishSignIn(session.user).catch((error) => {
+        setAccountStatus(translateAuthError(error), "error");
+      }), 0);
+    }
+  });
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (session?.user) await finishSignIn(session.user);
+  return true;
+}).catch(() => {
+  accountUnavailable = true;
+  setAccountStatus(t("accountUnavailable"), "error");
+  return false;
+});
 
 // Keep the prominent language control connected to the existing preference handler.
 document.querySelector("#site-language").addEventListener("change", event => {

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Um percurso de matemática Waldorf para 4º ao 9º ano, com exercícios online sobre frações, medida, matemática financeira, porcentagens, razões, números negativos, geometria, funções e álgebra."
+      content="Um percurso de matemática Waldorf para o 1º ao 9º ano, com exercícios online sobre frações, medida, matemática financeira, porcentagens, razões, números negativos, geometria, funções e álgebra."
     />
     <title>Trilha de Matemática Waldorf</title>
     <link rel="preload" href="public/learning-path.png" as="image" />
     <link rel="stylesheet" href="src/styles.css?v=20260929-complete" />
-    <link rel="stylesheet" href="src/ui.css?v=20261024-spacing" />
+    <link rel="stylesheet" href="src/ui.css?v=20261126-pilot" />
   </head>
   <body>
     <a class="skip-link" href="#practice" data-i18n="skipLink">Ir para as atividades</a>
@@ -39,7 +39,8 @@
           Explore números, formas e ideias em atividades do 1º ao 9º ano. Escolha seu ano e comece: não é preciso criar uma conta.
         </p>
         <div class="hero__actions">
-        <a class="button" href="#practice" data-i18n="heroButton">Começar a praticar</a>
+        <a class="button" href="#practice" data-i18n="heroButton">Escolher meu ano</a>
+        <a class="button button--secondary" href="#practice:g5-fractions-equivalent-visual" data-i18n="sampleLesson">Experimentar uma atividade</a>
         <a class="button button--secondary" href="geometry/index.html" data-i18n="geometryCourseLink">Curso de Geometria · 52 aulas</a>
         <a class="button button--secondary" href="math-blocks/index.html" data-i18n="mathBlocksLink">Blocos de Matemática · 1º ao 8º ano</a>
         <a class="button button--secondary" href="geometry/plans/index.html" data-i18n="geometryPlansLink">Planos de Geometria · 1º ao 8º ano</a>
@@ -183,7 +184,7 @@
           <article>
             <h3 data-i18n="note1Title">Extração das lições</h3>
             <p data-i18n="note1Copy">
-              Os tópicos do 4º ao 9º ano são organizados a partir de objetivos Waldorf de matemática, depois reescritos como lições online originais com passos verificáveis e gabaritos.
+              Os tópicos do 1º ao 9º ano são organizados a partir de objetivos Waldorf de matemática, depois reescritos como lições online originais com passos verificáveis e gabaritos.
             </p>
           </article>
           <article>
@@ -203,10 +204,10 @@
       <section class="intro band">
         <div>
           <p class="eyebrow" data-i18n="introEyebrow">Primeiro passo</p>
-          <h2 data-i18n="introTitle">Agora com blocos do 4º ao 9º ano</h2>
+          <h2 data-i18n="introTitle">Uma trilha do 1º ao 9º ano</h2>
         </div>
         <p data-i18n="introCopy">
-          Esta trilha de matemática adapta blocos Waldorf em atividades online originais: no 5º ano, frações decimais, medidas e geometria à mão livre; no 6º ano, matemática financeira, descontos, orçamento e geometria precisa; no 7º ano, revisão aritmética, razões e álgebra inicial; no 8º ano, bases numéricas, Pitágoras, crescimento, proporções, mensuração e estereometria inicial; no 9º ano, álgebra I, funções, radicais, sistemas e modelos de crescimento.
+          Esta trilha de matemática adapta blocos Waldorf em atividades online originais. Do 1º ao 4º ano, as crianças exploram números, operações, medidas e primeiras frações. Nos anos seguintes: no 5º ano, frações decimais, medidas e geometria à mão livre; no 6º ano, matemática financeira, descontos, orçamento e geometria precisa; no 7º ano, revisão aritmética, razões e álgebra inicial; no 8º ano, bases numéricas, Pitágoras, crescimento, proporções, mensuração e estereometria inicial; no 9º ano, álgebra I, funções, radicais, sistemas e modelos de crescimento.
         </p>
       </section>
 
@@ -230,8 +231,19 @@
             <label for="password" data-i18n="passwordLabel">Senha</label>
             <input id="password" name="password" type="password" autocomplete="current-password" />
 
-            <label for="student-link" data-i18n="learnerLabel">Apelido do estudante</label>
-            <input id="student-link" name="student-link" autocomplete="off" />
+            <div class="registration-fields" hidden>
+              <label for="student-link" data-i18n="learnerLabel">Apelido do estudante</label>
+              <input id="student-link" name="student-link" autocomplete="off" maxlength="80" required disabled />
+
+              <label for="student-grade" data-i18n="learnerGradeLabel">Ano do estudante</label>
+              <select id="student-grade" name="student-grade" required disabled></select>
+
+              <label class="guardian-confirmation" for="guardian-confirmation">
+                <input id="guardian-confirmation" name="guardian-confirmation" type="checkbox" required disabled />
+                <span data-i18n="guardianConfirmation">Sou responsável pelo estudante, li o aviso de privacidade e os termos de uso e autorizo o registro do progresso.</span>
+              </label>
+              <a href="#privacy" data-i18n="privacyLink">Privacidade e termos de uso</a>
+            </div>
 
             <label for="language" data-i18n="languageLabel">Idioma do estudante</label>
             <select id="language" name="language">
@@ -252,10 +264,19 @@
         </div>
       </section>
 
+      <section id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title" data-i18n="privacyLink">Privacidade e termos de uso</h2>
+        <p data-i18n="guestPrivacy">Você pode praticar como visitante. O progresso de visitante fica neste navegador e pode ser apagado ao limpar os dados deste site no navegador.</p>
+        <p data-i18n="accountPrivacy">Uma conta de responsável usa o email para acesso e confirmação. O apelido, o ano, o idioma, as respostas e o progresso são usados para acompanhar a aprendizagem. A conta e os registros são armazenados no Supabase e compartilhados com a Waldorf English Pathway quando você usa a mesma conta.</p>
+        <p><span data-i18n="privacyRequests">Para solicitar acesso, correção ou exclusão dos dados, escreva para</span> <a href="mailto:waldorfep@gmail.com">waldorfep@gmail.com</a>.</p>
+        <p data-i18n="termsCopy">O cadastro deve ser feito por um responsável. Use um apelido em vez do nome completo do estudante e mantenha a senha da conta em sigilo. As atividades são destinadas à prática de matemática.</p>
+      </section>
+
     </main>
 
     <footer>
       <p>
+        <a href="#privacy" data-i18n="privacyLink">Privacidade e termos de uso</a> ·
         <span data-i18n="footerCopy">Trilha de Matemática Waldorf é um projeto independente de aprendizagem, com atividades originais adaptadas de referências curriculares próprias.</span>
       </p>
     </footer>
@@ -294,6 +315,6 @@
     <script src="src/practice-continuity.js?v=20260929"></script>
     <script src="src/geometry-discovery.js?v=20260901-geometry-studio"></script>
     <script src="src/fluency.js?v=20260831-grades1-7"></script>
-    <script type="module" src="src/app.js?v=20261022-compound"></script>
+    <script type="module" src="src/app.js?v=20261126-pilot"></script>
   </body>
 </html>
