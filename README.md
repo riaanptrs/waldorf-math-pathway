@@ -14,6 +14,10 @@ proportions, exponent laws, and mensuration. Grade 9 extends the path into
 Algebra I readiness with equations, systems, negative exponents, radicals,
 linear functions, quadratics, coordinate geometry, and growth models.
 
+## Grade 8 mathematics entry point
+
+The [practice room](https://riaanptrs.github.io/waldorf-math-pathway/#practice) now has a Grade 8 quick guide linking existing interactive exercises and the Grade 8 block and geometry maps. See [the archived former English Pathway maths plan and crosswalk](docs/GRADE_8_MATH_PLAN_TRANSFER.md). No existing mathematics lesson was replaced. The separate [English Grade 8 course](https://riaanptrs.github.io/Waldorf-English-Pathway/grade-8.html) focuses on English language and literature.
+
 ## Current Learning Experience
 
 - Static website that opens from `index.html`
