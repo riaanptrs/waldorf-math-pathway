@@ -7,7 +7,7 @@ import {
   schoolYearLabel,
   supabase,
   translateAuthError,
-} from "../assets/supabase-client.js";
+} from "../assets/supabase-client.js?v=20261227-security";
 
 const lessons = window.lessons;
 const lessonTranslations = window.lessonTranslations || {};
@@ -89,6 +89,7 @@ const copy = {
     modeRegister: "Cadastrar",
     emailLabel: "Email do responsável",
     passwordLabel: "Senha",
+    passwordMinimum: "Use pelo menos 12 caracteres para criar uma conta.",
     learnerLabel: "Apelido do estudante",
     learnerGradeLabel: "Ano do estudante",
     selectLearnerGrade: "Escolha um ano",
@@ -260,7 +261,7 @@ const copy = {
     enterNickname: "Digite um apelido do estudante para o portfólio compartilhado.",
     creatingAccount: "Criando a conta compartilhada do responsável...",
     accountUnavailable: "O acesso à conta está indisponível. Você pode continuar praticando como visitante.",
-    accountCreated: "Conta criada. Confirme o e-mail e depois entre aqui com a mesma conta Waldorf.",
+    accountCreated: "Se for possível criar a conta, você receberá um e-mail de confirmação. Se já tiver uma conta Waldorf, entre com ela.",
   },
   en: {
     brand: "Waldorf Math Pathway",
@@ -287,6 +288,7 @@ const copy = {
     modeRegister: "Register",
     emailLabel: "Guardian email",
     passwordLabel: "Password",
+    passwordMinimum: "Use at least 12 characters to create an account.",
     learnerLabel: "Learner nickname",
     learnerGradeLabel: "Learner grade",
     selectLearnerGrade: "Choose a grade",
@@ -458,7 +460,7 @@ const copy = {
     enterNickname: "Enter a learner nickname for the shared portfolio.",
     creatingAccount: "Creating the shared guardian account...",
     accountUnavailable: "Account access is unavailable. You can keep practising as a guest.",
-    accountCreated: "Account created. Confirm the email, then sign in here with the same Waldorf account.",
+    accountCreated: "If registration is available, you will receive a confirmation email. If you already have a Waldorf account, sign in with it.",
   },
 };
 
@@ -1538,21 +1540,30 @@ function renderExercise(lesson) {
 
 function renderParentDashboard() {
   if (!currentUser) return;
+  progressList.replaceChildren();
   if (!learners.length) {
-    progressList.innerHTML = `<li>${t("noLearner")}</li>`;
+    const item = document.createElement("li");
+    item.textContent = t("noLearner");
+    progressList.append(item);
     return;
   }
 
-  progressList.innerHTML = learners
-    .map((learner) => {
-      const isActive = learner.id === activeLearnerId;
-      const correct = isActive
-        ? lessons.filter((lesson) => getLessonProgress(lesson) === "correct").length
-        : 0;
-      const label = `${learner.nickname} (${schoolYearLabel(learner.school_year)})`;
-      return `<li><button class="learner-choice${isActive ? " is-active" : ""}" data-learner-id="${learner.id}" type="button">${label}</button> ${isActive ? t("progressSuffix", correct, lessons.length) : ""}</li>`;
-    })
-    .join("");
+  for (const learner of learners) {
+    const isActive = learner.id === activeLearnerId;
+    const correct = isActive
+      ? lessons.filter((lesson) => getLessonProgress(lesson) === "correct").length
+      : 0;
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.className = "learner-choice" + (isActive ? " is-active" : "");
+    button.dataset.learnerId = learner.id;
+    button.type = "button";
+    // Learner nicknames and grade labels are data, never HTML.
+    button.textContent = `${learner.nickname} (${schoolYearLabel(learner.school_year)})`;
+    item.append(button);
+    if (isActive) item.append(document.createTextNode(" " + t("progressSuffix", correct, lessons.length)));
+    progressList.append(item);
+  }
 }
 
 function renderAccount() {
@@ -1860,6 +1871,9 @@ function syncRegistrationFields() {
     control.disabled = !registering;
   });
   passwordInput.autocomplete = registering ? "new-password" : "current-password";
+  if (registering) passwordInput.minLength = 12;
+  else passwordInput.removeAttribute("minlength");
+  document.querySelector("#password-minimum").hidden = !registering;
 }
 
 authMode.addEventListener("change", syncRegistrationFields);
@@ -1880,6 +1894,11 @@ authForm.addEventListener("submit", async (event) => {
 
   if (!email || !password) {
     setAccountStatus(t("enterCredentials"), "error");
+    return;
+  }
+
+  if (authMode.value === "register" && Array.from(password).length < 12) {
+    setAccountStatus(t("passwordMinimum"), "error");
     return;
   }
 

@@ -233,7 +233,8 @@
             <input id="username" name="username" type="email" autocomplete="email" />
 
             <label for="password" data-i18n="passwordLabel">Senha</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" />
+            <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-minimum" />
+            <p id="password-minimum" data-i18n="passwordMinimum" hidden>Use pelo menos 12 caracteres para criar uma conta.</p>
 
             <div class="registration-fields" hidden>
               <label for="student-link" data-i18n="learnerLabel">Apelido do estudante</label>
@@ -319,6 +320,6 @@
     <script src="src/practice-continuity.js?v=20260929"></script>
     <script src="src/geometry-discovery.js?v=20260901-geometry-studio"></script>
     <script src="src/fluency.js?v=20260831-grades1-7"></script>
-    <script type="module" src="src/app.js?v=20261126-pilot"></script>
+    <script type="module" src="src/app.js?v=20261227-security"></script>
   </body>
 </html>
